@@ -3,26 +3,25 @@ import {
     Directive,
     ElementRef,
     EventEmitter,
-    Host,
     Input,
     NgZone,
     OnChanges,
     OnDestroy,
-    Optional,
     Output,
     SimpleChanges,
-    SkipSelf,
 } from '@angular/core';
+
+const DEFAULT_CONFIG: MutationObserverInit = {
+    attributes: true,
+    characterData: true,
+    childList: true,
+};
 
 @Directive({
     selector: '[onMutation]',
 })
 export class NgxMutationObserverDirective implements OnChanges, OnDestroy {
-    @Input() mutationConfig: MutationObserverInit = {
-        attributes: true,
-        characterData: true,
-        childList: true,
-    };
+    @Input() mutationConfig: MutationObserverInit = { ...DEFAULT_CONFIG };
     @Output() onMutation = new EventEmitter<MutationRecord[]>();
     private observer: MutationObserver | null = null;
 
@@ -36,48 +35,30 @@ export class NgxMutationObserverDirective implements OnChanges, OnDestroy {
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        if (
-            this.observer &&
-            (changes['mutationConfig'] || changes['onMutation'])
-        ) {
-            this.unobserve();
+        if (this.observer && changes['mutationConfig']) {
             this.observe();
         }
     }
 
     ngOnDestroy() {
-        this.unobserve();
+        this.observer?.disconnect();
+        this.observer = null;
     }
 
     private observe() {
-        if (this.observer) {
-            return;
-        }
-
-        let config = this.mutationConfig;
-
-        if (!config || typeof config !== 'object') {
-            config = {
-                attributes: true,
-                characterData: true,
-                childList: true,
-            };
-        }
-
-        this.observer = new MutationObserver(mutations => {
+        this.observer ??= new MutationObserver(mutations => {
             this.ngZone.run(() => {
                 this.onMutation.emit(mutations);
             });
         });
-        this.observer.observe(this.elementRef.nativeElement, config);
-    }
 
-    private unobserve() {
-        if (!this.observer) {
-            return;
-        }
-
-        this.observer.disconnect();
-        this.observer = null;
+        // Observing the same element again replaces the options. Do not
+        // disconnect first because that drops undelivered records.
+        this.observer.observe(
+            this.elementRef.nativeElement,
+            this.mutationConfig && typeof this.mutationConfig === 'object'
+                ? this.mutationConfig
+                : DEFAULT_CONFIG
+        );
     }
 }

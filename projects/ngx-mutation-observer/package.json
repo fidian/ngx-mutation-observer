@@ -1,6 +1,30 @@
 {
   "name": "ngx-mutation-observer",
-  "version": "3.0.0",
+  "version": "3.0.1",
+  "description": "Angular directive that emits an event when an element changes in the DOM, using MutationObserver.",
+  "keywords": [
+    "angular",
+    "directive",
+    "mutation",
+    "mutation-observer",
+    "MutationObserver",
+    "dom",
+    "ngx"
+  ],
+  "author": "Tyler Akins <fidian@rumkin.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fidian/ngx-mutation-observer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fidian/ngx-mutation-observer/issues"
+  },
+  "homepage": "https://github.com/fidian/ngx-mutation-observer#readme",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "peerDependencies": {
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0"
